@@ -20,14 +20,16 @@ import {
   type SavedInquiry,
 } from '../data/casaData';
 import { CasaQrPass } from './CasaQrPass';
+import { CasaQrScanner } from './CasaQrScanner';
 
-type AdminTab = 'inquiries' | 'settings';
+type AdminTab = 'inquiries' | 'scanner' | 'settings';
 type InquiryStatus = 'pending' | 'confirmed' | 'cancelled';
 
 interface CasaAdminPanelProps {
   profile: CasaProfile;
   onSaveProfile: (next: CasaProfile) => void;
   onBackToSite: () => void;
+  initialTab?: AdminTab;
 }
 
 function statusLabel(status: InquiryStatus): string {
@@ -98,8 +100,9 @@ export function CasaAdminPanel({
   profile,
   onSaveProfile,
   onBackToSite,
+  initialTab = 'inquiries',
 }: CasaAdminPanelProps) {
-  const [tab, setTab] = useState<AdminTab>('inquiries');
+  const [tab, setTab] = useState<AdminTab>(initialTab);
   const [inquiries, setInquiries] = useState<SavedInquiry[]>(() => loadAdminInquiries());
   const [statusFilter, setStatusFilter] = useState<'all' | InquiryStatus>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -288,6 +291,7 @@ export function CasaAdminPanel({
             {(
               [
                 { id: 'inquiries', label: 'Inquiries' },
+                { id: 'scanner', label: 'QR Scanner' },
                 { id: 'settings', label: 'Resort Info' },
               ] as const
             ).map((item) => (
@@ -360,6 +364,14 @@ export function CasaAdminPanel({
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setTab('scanner')}
+                  className="glass-btn-light inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-full cursor-pointer whitespace-nowrap"
+                >
+                  <QrCode className="w-3.5 h-3.5" />
+                  Scan QR
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -618,6 +630,24 @@ export function CasaAdminPanel({
               </div>
             )}
           </>
+        )}
+
+        {tab === 'scanner' && (
+          <CasaQrScanner
+            resortName={profile.name}
+            inquiries={inquiries}
+            onUpdateStatus={updateInquiryStatus}
+            onUpdateStaffNotes={updateStaffNotes}
+            onImportInquiry={(entry) => {
+              persistInquiries([
+                entry,
+                ...inquiries.filter((item) => item.bookingRef !== entry.bookingRef),
+              ]);
+            }}
+            onCopyReply={(item) => void handleCopyReply(item)}
+            onShowQrPass={(item) => setQrInquiry(item)}
+            copiedRef={copiedRef}
+          />
         )}
 
         {tab === 'settings' && (
