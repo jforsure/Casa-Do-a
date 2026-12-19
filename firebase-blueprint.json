@@ -1,0 +1,489 @@
+{
+  "entities": {
+    "Room": {
+      "title": "Room",
+      "description": "A bookable room, villa, or cottage at Pearl of Morong with live availability.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slotKey": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "kicker": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 600
+        },
+        "capacityLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "sizeSqm": { "type": "number" },
+        "bedConfig": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "maxAdults": { "type": "number" },
+        "maxChildren": { "type": "number" },
+        "nightlyRate": { "type": "number" },
+        "inclusions": {
+          "type": "array",
+          "description": "Up to 10 short inclusion strings."
+        },
+        "isAvailable": { "type": "boolean" },
+        "availableUnits": { "type": "number" },
+        "operationalStatus": {
+          "type": "string",
+          "enum": ["available", "reserved", "occupied", "cleaning", "maintenance"]
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 350000
+        },
+        "displayOrder": { "type": "number" },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "slotKey",
+        "name",
+        "kicker",
+        "description",
+        "capacityLabel",
+        "sizeSqm",
+        "bedConfig",
+        "maxAdults",
+        "maxChildren",
+        "nightlyRate",
+        "inclusions",
+        "isAvailable",
+        "availableUnits",
+        "imageUrl",
+        "displayOrder",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "PhotoSlot": {
+      "title": "PhotoSlot",
+      "description": "A managed photo slot on the Pearl of Morong resort website.",
+      "type": "object",
+      "properties": {
+        "slotKey": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "section": {
+          "type": "string",
+          "enum": ["hero", "accommodations", "experiences", "gallery"]
+        },
+        "caption": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "4:3", "3:4", "1:1"]
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 350000
+        },
+        "displayOrder": { "type": "number" },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slotKey",
+        "title",
+        "section",
+        "caption",
+        "aspectRatio",
+        "imageUrl",
+        "displayOrder",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "ResortSetting": {
+      "title": "ResortSetting",
+      "description": "Public resort configuration including the Google Apps Script Web App mail endpoint.",
+      "type": "object",
+      "properties": {
+        "googleScriptUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500
+        },
+        "resortEmail": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "resortPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 40
+        },
+        "checkInTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "checkOutTime": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "depositNotice": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "promoNotice": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "googleScriptUrl",
+        "resortEmail",
+        "resortPhone",
+        "checkInTime",
+        "checkOutTime",
+        "depositNotice",
+        "promoNotice",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "A guest stay reservation inquiry at Pearl of Morong.",
+      "type": "object",
+      "properties": {
+        "bookingRef": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "roomId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "checkIn": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "checkOut": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "nights": { "type": "number" },
+        "adults": { "type": "number" },
+        "children": { "type": "number" },
+        "roomsCount": { "type": "number" },
+        "addons": { "type": "array" },
+        "guestName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "guestEmail": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "guestPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 40
+        },
+        "arrivalTime": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "specialRequests": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "nightlyRate": { "type": "number" },
+        "addonsTotal": { "type": "number" },
+        "taxAmount": { "type": "number" },
+        "totalAmount": { "type": "number" },
+        "depositAmount": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled"]
+        },
+        "mailStatus": {
+          "type": "string",
+          "enum": ["sent", "not_configured", "failed"]
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "checkInStatus": {
+          "type": "string",
+          "enum": ["awaiting", "checked-in", "checked-out"]
+        },
+        "checkedInAt": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingRef",
+        "roomId",
+        "roomName",
+        "checkIn",
+        "checkOut",
+        "nights",
+        "adults",
+        "children",
+        "roomsCount",
+        "addons",
+        "guestName",
+        "guestEmail",
+        "guestPhone",
+        "arrivalTime",
+        "specialRequests",
+        "nightlyRate",
+        "addonsTotal",
+        "taxAmount",
+        "totalAmount",
+        "depositAmount",
+        "status",
+        "mailStatus",
+        "userId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicit resort administrator role grant.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["owner", "manager"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    },
+    "PaymentReceipt": {
+      "title": "PaymentReceipt",
+      "description": "Payment receipt record isolated from guest contact PII for administrator verification.",
+      "type": "object",
+      "properties": {
+        "bookingRef": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$"
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "checkIn": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "checkOut": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["gcash", "bank-transfer", "pay-on-arrival"]
+        },
+        "paymentLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "payerAccountName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120
+        },
+        "paymentReference": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "amountNote": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 80
+        },
+        "receiptImageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 350000
+        },
+        "verificationStatus": {
+          "type": "string",
+          "enum": ["pending", "verified", "flagged"]
+        },
+        "adminNotes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 240
+        },
+        "submittedAt": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingRef",
+        "roomName",
+        "checkIn",
+        "checkOut",
+        "paymentMethod",
+        "paymentLabel",
+        "payerAccountName",
+        "paymentReference",
+        "amountNote",
+        "receiptImageUrl",
+        "verificationStatus",
+        "adminNotes",
+        "submittedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Resort rooms and villas with live availability and operational status managed by staff."
+    },
+    "/photo_slots/{slotId}": {
+      "schema": { "$ref": "#/entities/PhotoSlot" },
+      "description": "Public resort photo slots managed by resort admins."
+    },
+    "/resort_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/ResortSetting" },
+      "description": "Public resort operational settings and Google Apps Script endpoint."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Guest booking requests; create allowed with strict validation, read/update restricted to staff/admin or owning verified user."
+    },
+    "/payment_receipts/{receiptId}": {
+      "schema": { "$ref": "#/entities/PaymentReceipt" },
+      "description": "Payment receipts submitted with bookings for administrator verification."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Resort admin directory."
+    }
+  }
+}

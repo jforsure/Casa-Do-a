@@ -1,0 +1,6 @@
+{
+  "name": "Pearl of Morong",
+  "description": "Coastal beachfront resort in Morong, Bataan with villas, booking details, managed photo upload slots, and Google Apps Script reservation mail sender.",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

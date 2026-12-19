@@ -1,0 +1,331 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all unspecified paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Reusable Hardened Primitives ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isPasswordStaffEmail(email) {
+      return isSignedIn() &&
+        request.auth.token.firebase.sign_in_provider == 'password' &&
+        request.auth.token.email == email;
+    }
+
+    function isReceptionist() {
+      return isPasswordStaffEmail('reception@pearlofmorong.ph') || isAdmin();
+    }
+
+    function isAdmin() {
+      return isPasswordStaffEmail('admin@pearlofmorong.ph') || (
+        isVerifiedUser() && (
+          request.auth.token.email == 'igmaorganization@gmail.com' ||
+          request.auth.token.email == 'jamesgabriel.1120@gmail.com' ||
+          request.auth.token.email == 'iamjamesgabriel11@gmail.com' ||
+          exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        )
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidStringList(arr, maxLen, maxItemLen) {
+      return arr is list &&
+        arr.size() <= maxLen &&
+        (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxItemLen));
+    }
+
+    function isValidRoom(data) {
+      return data.keys().hasAll([
+        'id', 'slotKey', 'name', 'kicker', 'description', 'capacityLabel',
+        'sizeSqm', 'bedConfig', 'maxAdults', 'maxChildren', 'nightlyRate',
+        'inclusions', 'isAvailable', 'availableUnits', 'imageUrl', 'displayOrder',
+        'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id', 'slotKey', 'name', 'kicker', 'description', 'capacityLabel',
+        'sizeSqm', 'bedConfig', 'maxAdults', 'maxChildren', 'nightlyRate',
+        'inclusions', 'isAvailable', 'availableUnits', 'operationalStatus',
+        'imageUrl', 'displayOrder', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.id is string && data.id.size() >= 2 && data.id.size() <= 64 && data.id.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.slotKey is string && data.slotKey.size() >= 2 && data.slotKey.size() <= 64 && data.slotKey.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.name is string && data.name.size() >= 2 && data.name.size() <= 100 &&
+      data.kicker is string && data.kicker.size() <= 80 &&
+      data.description is string && data.description.size() >= 2 && data.description.size() <= 600 &&
+      data.capacityLabel is string && data.capacityLabel.size() >= 2 && data.capacityLabel.size() <= 120 &&
+      (data.sizeSqm is int || data.sizeSqm is float) && data.sizeSqm >= 1 && data.sizeSqm <= 1000 &&
+      data.bedConfig is string && data.bedConfig.size() >= 2 && data.bedConfig.size() <= 100 &&
+      (data.maxAdults is int || data.maxAdults is float) && data.maxAdults >= 1 && data.maxAdults <= 30 &&
+      (data.maxChildren is int || data.maxChildren is float) && data.maxChildren >= 0 && data.maxChildren <= 30 &&
+      (data.nightlyRate is int || data.nightlyRate is float) && data.nightlyRate >= 0 && data.nightlyRate <= 500000 &&
+      isValidStringList(data.inclusions, 10, 120) &&
+      data.isAvailable is bool &&
+      (data.availableUnits is int || data.availableUnits is float) && data.availableUnits >= 0 && data.availableUnits <= 100 &&
+      (!('operationalStatus' in data) || data.operationalStatus in ['available', 'reserved', 'occupied', 'cleaning', 'maintenance']) &&
+      data.imageUrl is string && data.imageUrl.size() <= 350000 &&
+      (data.displayOrder is int || data.displayOrder is float) && data.displayOrder >= 0 && data.displayOrder <= 100 &&
+      data.updatedBy is string && data.updatedBy == request.auth.uid &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidPhotoSlot(data) {
+      return data.keys().hasAll([
+        'slotKey', 'title', 'section', 'caption', 'aspectRatio',
+        'imageUrl', 'displayOrder', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'slotKey', 'title', 'section', 'caption', 'aspectRatio',
+        'imageUrl', 'displayOrder', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.slotKey is string && data.slotKey.size() >= 2 && data.slotKey.size() <= 64 && data.slotKey.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.title is string && data.title.size() >= 2 && data.title.size() <= 100 &&
+      data.section in ['hero', 'accommodations', 'experiences', 'gallery'] &&
+      data.caption is string && data.caption.size() <= 240 &&
+      data.aspectRatio in ['16:9', '4:3', '3:4', '1:1'] &&
+      data.imageUrl is string && data.imageUrl.size() <= 350000 &&
+      (data.displayOrder is int || data.displayOrder is float) && data.displayOrder >= 0 && data.displayOrder <= 100 &&
+      data.updatedBy is string && data.updatedBy == request.auth.uid &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidResortSetting(data) {
+      return data.keys().hasAll([
+        'googleScriptUrl', 'resortEmail', 'resortPhone',
+        'checkInTime', 'checkOutTime', 'depositNotice', 'promoNotice', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'googleScriptUrl', 'resortEmail', 'resortPhone',
+        'checkInTime', 'checkOutTime', 'depositNotice', 'promoNotice', 'updatedBy', 'updatedAt'
+      ]) &&
+      data.googleScriptUrl is string && data.googleScriptUrl.size() <= 500 &&
+      data.resortEmail is string && data.resortEmail.size() >= 3 && data.resortEmail.size() <= 120 &&
+      data.resortPhone is string && data.resortPhone.size() >= 5 && data.resortPhone.size() <= 40 &&
+      data.checkInTime is string && data.checkInTime.size() >= 2 && data.checkInTime.size() <= 40 &&
+      data.checkOutTime is string && data.checkOutTime.size() >= 2 && data.checkOutTime.size() <= 40 &&
+      data.depositNotice is string && data.depositNotice.size() <= 300 &&
+      data.promoNotice is string && data.promoNotice.size() <= 240 &&
+      data.updatedBy is string && data.updatedBy == request.auth.uid &&
+      data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+        'bookingRef', 'roomId', 'roomName', 'checkIn', 'checkOut',
+        'nights', 'adults', 'children', 'roomsCount', 'addons',
+        'guestName', 'guestEmail', 'guestPhone', 'arrivalTime',
+        'specialRequests', 'nightlyRate', 'addonsTotal', 'taxAmount',
+        'totalAmount', 'depositAmount', 'status', 'mailStatus',
+        'userId', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'bookingRef', 'roomId', 'roomName', 'checkIn', 'checkOut',
+        'nights', 'adults', 'children', 'roomsCount', 'addons',
+        'guestName', 'guestEmail', 'guestPhone', 'arrivalTime',
+        'specialRequests', 'nightlyRate', 'addonsTotal', 'taxAmount',
+        'totalAmount', 'depositAmount', 'status', 'mailStatus',
+        'userId', 'paymentMethod', 'payerAccountName', 'paymentReference',
+        'receiptStatus', 'checkInStatus', 'checkedInAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.bookingRef is string && data.bookingRef.size() >= 6 && data.bookingRef.size() <= 32 && data.bookingRef.matches('^[A-Z0-9\\-]+$') &&
+      data.roomId is string && data.roomId.size() >= 2 && data.roomId.size() <= 64 && data.roomId.matches('^[a-zA-Z0-9_\\-]+$') &&
+      data.roomName is string && data.roomName.size() >= 2 && data.roomName.size() <= 100 &&
+      data.checkIn is string && data.checkIn.size() == 10 && data.checkIn.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      data.checkOut is string && data.checkOut.size() == 10 && data.checkOut.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      (data.nights is int || data.nights is float) && data.nights >= 1 && data.nights <= 60 &&
+      (data.adults is int || data.adults is float) && data.adults >= 1 && data.adults <= 24 &&
+      (data.children is int || data.children is float) && data.children >= 0 && data.children <= 24 &&
+      (data.roomsCount is int || data.roomsCount is float) && data.roomsCount >= 1 && data.roomsCount <= 10 &&
+      isValidStringList(data.addons, 10, 100) &&
+      data.guestName is string && data.guestName.size() >= 2 && data.guestName.size() <= 120 &&
+      data.guestEmail is string && data.guestEmail.size() >= 5 && data.guestEmail.size() <= 120 && data.guestEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+      data.guestPhone is string && data.guestPhone.size() >= 6 && data.guestPhone.size() <= 40 &&
+      data.arrivalTime is string && data.arrivalTime.size() <= 40 &&
+      data.specialRequests is string && data.specialRequests.size() <= 600 &&
+      (data.nightlyRate is int || data.nightlyRate is float) && data.nightlyRate >= 0 &&
+      (data.addonsTotal is int || data.addonsTotal is float) && data.addonsTotal >= 0 &&
+      (data.taxAmount is int || data.taxAmount is float) && data.taxAmount >= 0 &&
+      (data.totalAmount is int || data.totalAmount is float) && data.totalAmount >= 0 &&
+      (data.depositAmount is int || data.depositAmount is float) && data.depositAmount >= 0 &&
+      data.status in ['pending', 'confirmed', 'cancelled'] &&
+      data.mailStatus in ['sent', 'not_configured', 'failed'] &&
+      data.userId is string && data.userId.size() <= 128 &&
+      (!('paymentMethod' in data) || data.paymentMethod in ['gcash', 'bank-transfer', 'pay-on-arrival']) &&
+      (!('payerAccountName' in data) || (data.payerAccountName is string && data.payerAccountName.size() <= 120)) &&
+      (!('paymentReference' in data) || (data.paymentReference is string && data.paymentReference.size() <= 80)) &&
+      (!('receiptStatus' in data) || data.receiptStatus in ['pending', 'verified', 'flagged']) &&
+      (!('checkInStatus' in data) || data.checkInStatus in ['awaiting', 'checked-in', 'checked-out']) &&
+      (!('checkedInAt' in data) || (data.checkedInAt is string && data.checkedInAt.size() <= 40)) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidPaymentReceipt(data) {
+      return data.keys().hasAll([
+        'bookingRef', 'roomName', 'checkIn', 'checkOut',
+        'paymentMethod', 'paymentLabel', 'payerAccountName', 'paymentReference',
+        'amountNote', 'receiptImageUrl', 'verificationStatus', 'adminNotes',
+        'submittedAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'bookingRef', 'roomName', 'checkIn', 'checkOut',
+        'paymentMethod', 'paymentLabel', 'payerAccountName', 'paymentReference',
+        'amountNote', 'receiptImageUrl', 'verificationStatus', 'adminNotes',
+        'submittedAt', 'createdAt', 'updatedAt'
+      ]) &&
+      data.bookingRef is string && data.bookingRef.size() >= 6 && data.bookingRef.size() <= 32 && data.bookingRef.matches('^[A-Z0-9\\-]+$') &&
+      data.roomName is string && data.roomName.size() >= 2 && data.roomName.size() <= 100 &&
+      data.checkIn is string && data.checkIn.size() == 10 && data.checkIn.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      data.checkOut is string && data.checkOut.size() == 10 && data.checkOut.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+      data.paymentMethod in ['gcash', 'bank-transfer', 'pay-on-arrival'] &&
+      data.paymentLabel is string && data.paymentLabel.size() >= 2 && data.paymentLabel.size() <= 80 &&
+      data.payerAccountName is string && data.payerAccountName.size() <= 120 &&
+      data.paymentReference is string && data.paymentReference.size() <= 80 &&
+      data.amountNote is string && data.amountNote.size() <= 80 &&
+      data.receiptImageUrl is string && data.receiptImageUrl.size() <= 350000 &&
+      data.verificationStatus in ['pending', 'verified', 'flagged'] &&
+      data.adminNotes is string && data.adminNotes.size() <= 240 &&
+      data.submittedAt is string && data.submittedAt.size() >= 10 && data.submittedAt.size() <= 40 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidAdminRecord(data) {
+      return data.keys().hasAll(['email', 'role', 'createdAt']) &&
+        data.keys().hasOnly(['email', 'role', 'createdAt']) &&
+        data.email is string && data.email.size() >= 5 && data.email.size() <= 120 &&
+        data.role in ['owner', 'manager'] &&
+        data.createdAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 0. Resort Rooms (public showcase & live availability read; staff operational update)
+    match /rooms/{roomId} {
+      allow get: if isValidId(roomId);
+      allow list: if resource.data.displayOrder >= 0;
+      allow create: if isReceptionist() && isValidId(roomId) && isValidRoom(incoming());
+      allow update: if isReceptionist() && isValidId(roomId) && isValidRoom(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'slotKey', 'name', 'kicker', 'description', 'capacityLabel',
+          'sizeSqm', 'bedConfig', 'maxAdults', 'maxChildren', 'nightlyRate',
+          'inclusions', 'isAvailable', 'availableUnits', 'operationalStatus',
+          'imageUrl', 'displayOrder', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(roomId);
+    }
+
+    // 1. Resort Photo Slots (public showcase read; admin write)
+    match /photo_slots/{slotId} {
+      allow get: if isValidId(slotId);
+      allow list: if resource.data.displayOrder >= 0;
+      allow create: if isAdmin() && isValidId(slotId) && isValidPhotoSlot(incoming());
+      allow update: if isAdmin() && isValidId(slotId) && isValidPhotoSlot(incoming()) &&
+        incoming().slotKey == existing().slotKey &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'section', 'caption', 'aspectRatio', 'imageUrl', 'displayOrder', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(slotId);
+    }
+
+    // 2. Resort Settings (public read for GAS mail endpoint & check-in info; staff/admin write)
+    match /resort_settings/{settingId} {
+      allow get: if isValidId(settingId) && (settingId == 'public_config' || isAdmin());
+      allow list: if isAdmin();
+      allow create: if (isAdmin() || (settingId == 'public_config' && isReceptionist())) &&
+        isValidId(settingId) && isValidResortSetting(incoming());
+      allow update: if (isAdmin() || (settingId == 'public_config' && isReceptionist())) &&
+        isValidId(settingId) && isValidResortSetting(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'googleScriptUrl', 'resortEmail', 'resortPhone',
+          'checkInTime', 'checkOutTime', 'depositNotice', 'promoNotice', 'updatedBy', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // 3. Guest Bookings (PII isolated; guest create allowed with strict validation; receptionist/admin/owner read)
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && (
+        isReceptionist() ||
+        (isVerifiedUser() && existing().userId == request.auth.uid && existing().userId != '')
+      );
+      allow list: if isReceptionist() || (
+        isVerifiedUser() && resource.data.userId == request.auth.uid && resource.data.userId != ''
+      );
+      allow create: if isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().status == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (request.auth == null && incoming().userId == '') ||
+          (isSignedIn() && (incoming().userId == '' || incoming().userId == request.auth.uid))
+        );
+      allow update: if isReceptionist() &&
+        isValidId(bookingId) &&
+        isValidBooking(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().bookingRef == existing().bookingRef &&
+        incoming().userId == existing().userId &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'status', 'mailStatus', 'receiptStatus', 'checkInStatus', 'checkedInAt', 'updatedAt'
+        ]);
+      allow delete: if isAdmin() && isValidId(bookingId);
+    }
+
+    // 4. Payment Receipts (isolated from guest PII; guest create allowed on booking; admin only read/verify)
+    match /payment_receipts/{receiptId} {
+      allow get: if isAdmin() && isValidId(receiptId);
+      allow list: if isAdmin();
+      allow create: if isValidId(receiptId) &&
+        isValidPaymentReceipt(incoming()) &&
+        incoming().bookingRef == receiptId &&
+        incoming().verificationStatus == 'pending' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        existsAfter(/databases/$(database)/documents/bookings/$(receiptId));
+      allow update: if isAdmin() &&
+        isValidId(receiptId) &&
+        isValidPaymentReceipt(incoming()) &&
+        incoming().bookingRef == existing().bookingRef &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['verificationStatus', 'adminNotes', 'updatedAt']);
+      allow delete: if isAdmin() && isValidId(receiptId);
+    }
+
+    // 5. Admins Directory
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isAdmin() || (isVerifiedUser() && request.auth.uid == adminId));
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(adminId) && isValidAdminRecord(incoming()) &&
+        incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(adminId) && isValidAdminRecord(incoming()) &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['email', 'role']);
+      allow delete: if isAdmin() && isValidId(adminId);
+    }
+  }
+}
