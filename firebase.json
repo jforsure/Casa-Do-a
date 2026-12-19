@@ -1,15 +1,15 @@
 {
-  "firestore": {
-    "database": "ai-studio-52dde185-93a0-4679-9c78-ab6ec2e50766",
-    "rules": "firestore.rules"
-  },
   "hosting": {
+    "site": "casadona",
     "public": "dist",
     "ignore": [
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "**/Screenshot_*.jpg"
+      "**/Screenshot_*.jpg",
+      "**/IMG_20261208_*.jpg",
+      "**/Messenger_creation_*.png",
+      "src/assets/images/casa_*.jpg"
     ],
     "headers": [
       {

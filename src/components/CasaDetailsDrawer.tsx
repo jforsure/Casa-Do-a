@@ -71,7 +71,7 @@ export function CasaDetailsDrawer({
             type="button"
             onClick={onClose}
             aria-label="Close editor"
-            className="p-2 text-[#43544E] hover:text-[#1B2B26] rounded-md cursor-pointer"
+            className="glass-btn-light p-2 rounded-full cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -218,7 +218,7 @@ export function CasaDetailsDrawer({
             <button
               type="button"
               onClick={() => setDraft(DEFAULT_CASA_PROFILE)}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#43544E] hover:text-[#1B2B26] cursor-pointer"
+              className="glass-btn-light inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium rounded-full cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset
@@ -227,13 +227,13 @@ export function CasaDetailsDrawer({
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-medium text-[#43544E] hover:text-[#1B2B26] cursor-pointer"
+                className="glass-btn-light px-4 py-2 text-xs font-medium rounded-full cursor-pointer"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2.5 text-xs font-medium text-[#FAFAF8] bg-[#1B2B26] hover:bg-[#14211D] rounded-md transition-colors cursor-pointer"
+                className="glass-btn-pine px-5 py-2.5 text-xs font-medium rounded-full cursor-pointer"
               >
                 Save Changes
               </button>

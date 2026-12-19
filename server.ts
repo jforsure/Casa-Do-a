@@ -466,7 +466,7 @@ async function startServer() {
   app.use(express.json({ limit: '1mb' }));
 
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'pearl-of-morong' });
+    res.json({ ok: true, service: 'casa-dona-private-resort' });
   });
 
   // --- Staff Password Lock & Session APIs ---
@@ -911,7 +911,7 @@ async function startServer() {
     const bookingRef = sanitizeString(body.bookingRef, 32).toUpperCase();
     const guestEmail = sanitizeString(body.guestEmail, 120);
     const guestName = sanitizeString(body.guestName, 120) || 'Resort Guest';
-    const roomName = sanitizeString(body.roomName, 100) || 'Pearl of Morong Room';
+    const roomName = sanitizeString(body.roomName, 100) || 'Casa Doña Private Resort';
     const requestedUpdates = sanitizeString(body.requestedUpdates, 400);
     const receiptImageUrl = sanitizeString(body.receiptImageUrl, 350000);
     const paymentReference = sanitizeString(body.paymentReference, 80);
@@ -994,7 +994,7 @@ async function startServer() {
     return res.json({
       ok: true,
       mailStatus: mailResult.status,
-      message: 'Your request has been sent to the Pearl of Morong front desk.',
+      message: 'Your request has been sent to the Casa Doña Private Resort team.',
     });
   });
 
@@ -1331,7 +1331,7 @@ async function startServer() {
   }
 
   app.listen(PORT, HOST, () => {
-    console.log(`Pearl of Morong server running at http://${HOST}:${PORT}`);
+    console.log(`Casa Doña Private Resort server running at http://${HOST}:${PORT}`);
   });
 }
 

@@ -28,8 +28,8 @@ export function CasaQrPass({ inquiry, resortName }: CasaQrPassProps) {
       width: 320,
       margin: 2,
       color: {
-        dark: '#1B2B26',
-        light: '#FAFAF8',
+        dark: '#12261F',
+        light: '#FAF8F4',
       },
     })
       .then((url) => {
@@ -53,8 +53,8 @@ export function CasaQrPass({ inquiry, resortName }: CasaQrPassProps) {
   };
 
   return (
-    <div className="flex flex-col sm:flex-row items-center gap-6 p-6 bg-[#F2F4F1] border border-[#DDE2DD] rounded-lg">
-      <div className="w-36 h-36 bg-[#FAFAF8] border border-[#DDE2DD] rounded-md p-2 flex items-center justify-center shrink-0">
+    <div className="flex flex-col sm:flex-row items-center gap-6 p-6 bg-[#F1F3EE] border border-[#C9A86A]/40 rounded-lg">
+      <div className="w-36 h-36 bg-white border border-[#C9A86A]/45 rounded-md p-2 flex items-center justify-center shrink-0 shadow-xs">
         {dataUrl ? (
           <img
             src={dataUrl}
@@ -67,8 +67,10 @@ export function CasaQrPass({ inquiry, resortName }: CasaQrPassProps) {
       </div>
 
       <div className="flex-1 text-center sm:text-left space-y-1.5">
-        <p className="text-xs font-medium text-[#9E7E47]">Inquiry Pass</p>
-        <p className="font-display text-2xl text-[#1B2B26] tabular-nums">
+        <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-[#9E7E47]">
+          Inquiry Pass
+        </p>
+        <p className="font-display text-2xl text-[#12261F] tabular-nums">
           {inquiry.bookingRef}
         </p>
         <p className="text-xs text-[#43544E]">
@@ -83,7 +85,7 @@ export function CasaQrPass({ inquiry, resortName }: CasaQrPassProps) {
             type="button"
             onClick={handleDownload}
             disabled={!dataUrl}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-[#1B2B26] border border-[#1B2B26]/20 hover:border-[#9E7E47] rounded-md bg-[#FAFAF8] transition-colors cursor-pointer disabled:opacity-50"
+            className="glass-btn-light inline-flex items-center gap-2 px-4 py-2 text-[11px] font-medium uppercase tracking-[0.1em] rounded-full cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             Save QR Pass

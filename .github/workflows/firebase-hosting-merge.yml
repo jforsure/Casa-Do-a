@@ -1,4 +1,4 @@
-name: Deploy Pearl of Morong to Firebase Hosting on Merge
+name: Deploy Casa Doña Private Resort to Firebase Hosting on Merge
 
 on:
   push:
@@ -22,15 +22,12 @@ jobs:
         run: npm ci
 
       - name: Build production bundle
-        env:
-          VITE_GOOGLE_SCRIPT_URL: ${{ secrets.VITE_GOOGLE_SCRIPT_URL }}
-          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
         run: npm run build
 
       - name: Deploy to Firebase Hosting (Live)
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PEARL_OF_MORONG }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CASADONA }}
           channelId: live
-          projectId: pearl-of-morong
+          projectId: casadona

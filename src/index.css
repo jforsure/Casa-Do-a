@@ -2,16 +2,16 @@
 
 @layer base {
   :root {
-    --font-display: 'Cormorant Garamond', Georgia, serif;
-    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
-    --canvas: #fafaf8;
-    --surface: #f2f4f1;
-    --pine-deep: #14211d;
-    --pine: #1b2b26;
-    --pine-soft: #43544e;
+    --font-display: 'Optima', 'Optima LT Std', 'Candara', 'Tenor Sans', sans-serif;
+    --font-sans: 'Optima', 'Optima LT Std', 'Candara', 'Tenor Sans', sans-serif;
+    --canvas: #faf8f4;
+    --surface: #f1f3ee;
+    --pine-deep: #0d1b16;
+    --pine: #12261f;
+    --pine-soft: #3f5149;
     --brass: #9e7e47;
     --brass-light: #d4ba8a;
-    --hairline: #dde2dd;
+    --hairline: #d8ded6;
   }
 
   body {
@@ -30,6 +30,217 @@
   .tabular-nums {
     font-variant-numeric: tabular-nums;
   }
+}
+
+@layer components {
+  /* Translucent frosted glass button for dark surfaces & moving hero */
+  .glass-btn {
+    position: relative;
+    backdrop-filter: blur(14px) saturate(145%);
+    -webkit-backdrop-filter: blur(14px) saturate(145%);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.18) 0%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    color: #faf8f4;
+    box-shadow:
+      0 10px 28px -10px rgba(0, 0, 0, 0.42),
+      inset 0 1px 0 rgba(255, 255, 255, 0.42),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+    transition:
+      background 220ms ease,
+      border-color 220ms ease,
+      transform 220ms ease,
+      box-shadow 220ms ease,
+      color 220ms ease;
+  }
+
+  .glass-btn:hover {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.28) 0%,
+      rgba(255, 255, 255, 0.14) 100%
+    );
+    border-color: rgba(229, 207, 160, 0.72);
+    transform: translateY(-1px);
+    box-shadow:
+      0 14px 32px -12px rgba(0, 0, 0, 0.5),
+      inset 0 1px 0 rgba(255, 255, 255, 0.56);
+  }
+
+  /* Warm antique-brass frosted glass CTA for dark surfaces */
+  .glass-btn-accent {
+    position: relative;
+    backdrop-filter: blur(16px) saturate(155%);
+    -webkit-backdrop-filter: blur(16px) saturate(155%);
+    background: linear-gradient(
+      135deg,
+      rgba(212, 186, 138, 0.34) 0%,
+      rgba(158, 126, 71, 0.26) 100%
+    );
+    border: 1px solid rgba(235, 214, 170, 0.68);
+    color: #fffdf8;
+    box-shadow:
+      0 12px 32px -10px rgba(0, 0, 0, 0.48),
+      inset 0 1px 0 rgba(255, 249, 232, 0.55),
+      inset 0 -1px 0 rgba(158, 126, 71, 0.25);
+    transition:
+      background 220ms ease,
+      border-color 220ms ease,
+      transform 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .glass-btn-accent:hover {
+    background: linear-gradient(
+      135deg,
+      rgba(212, 186, 138, 0.46) 0%,
+      rgba(158, 126, 71, 0.36) 100%
+    );
+    border-color: rgba(248, 233, 198, 0.9);
+    transform: translateY(-1px);
+    box-shadow:
+      0 16px 36px -12px rgba(0, 0, 0, 0.54),
+      inset 0 1px 0 rgba(255, 252, 240, 0.72);
+  }
+
+  /* Smoked deep-pine glass primary button for light ivory/sage sections */
+  .glass-btn-pine {
+    position: relative;
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    background: linear-gradient(
+      135deg,
+      rgba(24, 52, 42, 0.84) 0%,
+      rgba(13, 27, 22, 0.78) 100%
+    );
+    border: 1px solid rgba(201, 168, 106, 0.52);
+    color: #faf8f4;
+    box-shadow:
+      0 10px 26px -12px rgba(18, 38, 31, 0.58),
+      inset 0 1px 0 rgba(255, 255, 255, 0.28),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.22);
+    transition:
+      background 220ms ease,
+      border-color 220ms ease,
+      transform 220ms ease,
+      box-shadow 220ms ease;
+  }
+
+  .glass-btn-pine:hover {
+    background: linear-gradient(
+      135deg,
+      rgba(28, 60, 48, 0.92) 0%,
+      rgba(18, 38, 31, 0.88) 100%
+    );
+    border-color: rgba(212, 186, 138, 0.82);
+    transform: translateY(-1px);
+    box-shadow:
+      0 14px 30px -12px rgba(18, 38, 31, 0.65),
+      inset 0 1px 0 rgba(255, 255, 255, 0.36);
+  }
+
+  /* Frosted ivory crystal glass button for light surfaces */
+  .glass-btn-light {
+    position: relative;
+    backdrop-filter: blur(12px) saturate(145%);
+    -webkit-backdrop-filter: blur(12px) saturate(145%);
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.74) 0%,
+      rgba(241, 243, 238, 0.5) 100%
+    );
+    border: 1px solid rgba(18, 38, 31, 0.16);
+    color: #12261f;
+    box-shadow:
+      0 6px 20px -10px rgba(18, 38, 31, 0.22),
+      inset 0 1px 0 rgba(255, 255, 255, 0.92),
+      inset 0 -1px 0 rgba(18, 38, 31, 0.05);
+    transition:
+      background 220ms ease,
+      border-color 220ms ease,
+      transform 220ms ease,
+      box-shadow 220ms ease,
+      color 220ms ease;
+  }
+
+  .glass-btn-light:hover {
+    background: linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.9) 0%,
+      rgba(250, 248, 244, 0.74) 100%
+    );
+    border-color: rgba(158, 126, 71, 0.6);
+    color: #12261f;
+    transform: translateY(-1px);
+    box-shadow:
+      0 10px 24px -10px rgba(18, 38, 31, 0.26),
+      inset 0 1px 0 rgba(255, 255, 255, 1);
+  }
+
+  /* Frosted dark botanical glass strip */
+  .glass-panel-dark {
+    backdrop-filter: blur(18px) saturate(145%);
+    -webkit-backdrop-filter: blur(18px) saturate(145%);
+    background: linear-gradient(
+      135deg,
+      rgba(18, 38, 31, 0.56) 0%,
+      rgba(13, 27, 22, 0.42) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    box-shadow:
+      0 20px 50px -24px rgba(0, 0, 0, 0.6),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26);
+  }
+
+  .glass-btn:disabled,
+  .glass-btn-accent:disabled,
+  .glass-btn-pine:disabled,
+  .glass-btn-light:disabled {
+    opacity: 0.45;
+    transform: none;
+    cursor: not-allowed;
+  }
+}
+
+/* Seamless moving gallery film wall for hero background */
+@keyframes casa-scroll-up {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@keyframes casa-scroll-down {
+  0% {
+    transform: translate3d(0, -50%, 0);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.casa-marquee-up {
+  animation: casa-scroll-up 44s linear infinite;
+  will-change: transform;
+}
+
+.casa-marquee-up-fast {
+  animation: casa-scroll-up 38s linear infinite;
+  will-change: transform;
+}
+
+.casa-marquee-down {
+  animation: casa-scroll-down 48s linear infinite;
+  will-change: transform;
+}
+
+.casa-marquee-paused {
+  animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {

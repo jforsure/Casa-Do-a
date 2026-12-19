@@ -1,9 +1,6 @@
-name: Preview Pearl of Morong PR on Firebase Hosting
+name: Preview Casa Doña Private Resort PR on Firebase Hosting
 
-on:
-  pull_request:
-    branches:
-      - main
+on: pull_request
 
 jobs:
   build_and_preview:
@@ -23,14 +20,11 @@ jobs:
         run: npm ci
 
       - name: Build production bundle
-        env:
-          VITE_GOOGLE_SCRIPT_URL: ${{ secrets.VITE_GOOGLE_SCRIPT_URL }}
-          VITE_GOOGLE_MAPS_API_KEY: ${{ secrets.VITE_GOOGLE_MAPS_API_KEY }}
         run: npm run build
 
-      - name: Deploy Preview Channel
+      - name: Deploy PR Preview
         uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
-          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_PEARL_OF_MORONG }}
-          projectId: pearl-of-morong
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_CASADONA }}
+          projectId: casadona

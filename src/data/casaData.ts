@@ -190,6 +190,8 @@ export interface SavedInquiry {
   guestEmail: string;
   guestPhone: string;
   notes: string;
+  status?: 'pending' | 'confirmed' | 'cancelled';
+  staffNotes?: string;
   createdAt: string;
 }
 
@@ -246,4 +248,86 @@ export function saveInquiries(items: SavedInquiry[]): void {
   } catch {
     // Ignore storage quota issues
   }
+}
+
+export const CASA_SAMPLES_FLAG_KEY = 'casa_dona_samples_seeded_v1';
+
+function offsetYmd(daysFromNow: number): string {
+  const dt = new Date();
+  dt.setDate(dt.getDate() + daysFromNow);
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const d = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+export function getSampleInquiries(): SavedInquiry[] {
+  const nowIso = new Date().toISOString();
+  return [
+    {
+      bookingRef: 'CDL-SAMPLE-01',
+      stayType: 'Overnight Stay',
+      spaceName: 'Air-Conditioned Suite',
+      checkIn: offsetYmd(7),
+      checkOut: offsetYmd(8),
+      nights: 1,
+      guests: 12,
+      guestName: 'Maria Santos',
+      guestEmail: 'maria.santos@example.com',
+      guestPhone: '0917 555 0142',
+      notes: 'Family weekend getaway. Bringing 3 kids and requesting early check-in if available.',
+      status: 'confirmed',
+      staffNotes: 'Sample Overnight Stay — ready for client preview.',
+      createdAt: nowIso,
+    },
+    {
+      bookingRef: 'CDL-SAMPLE-02',
+      stayType: 'Day Tour',
+      spaceName: 'Dining, Videoke & Smart TV Hall',
+      checkIn: offsetYmd(12),
+      checkOut: offsetYmd(12),
+      nights: 0,
+      guests: 18,
+      guestName: 'Mark Villanueva',
+      guestEmail: 'mark.v@example.com',
+      guestPhone: '0918 555 0198',
+      notes: 'Barkada swimming and videoke hangout. Planning to use the outdoor kitchen & BBQ area.',
+      status: 'pending',
+      staffNotes: 'Sample Day Tour — awaiting deposit reply on Messenger.',
+      createdAt: nowIso,
+    },
+    {
+      bookingRef: 'CDL-SAMPLE-03',
+      stayType: 'Private Event',
+      spaceName: 'Courtyard & Event Area',
+      checkIn: offsetYmd(20),
+      checkOut: offsetYmd(21),
+      nights: 1,
+      guests: 35,
+      guestName: 'Elena Reyes',
+      guestEmail: 'elena.reyes@example.com',
+      guestPhone: '0920 555 0175',
+      notes: '60th birthday dinner under the courtyard tent. Inquiring under Unlimited Pax Promo.',
+      status: 'confirmed',
+      staffNotes: 'Sample Private Event — Unlimited Pax Promo setup.',
+      createdAt: nowIso,
+    },
+  ];
+}
+
+export function loadAdminInquiries(): SavedInquiry[] {
+  const existing = loadSavedInquiries();
+  if (typeof window === 'undefined') return existing;
+  try {
+    const seeded = window.localStorage.getItem(CASA_SAMPLES_FLAG_KEY);
+    if (!seeded && existing.length === 0) {
+      const samples = getSampleInquiries();
+      saveInquiries(samples);
+      window.localStorage.setItem(CASA_SAMPLES_FLAG_KEY, '1');
+      return samples;
+    }
+  } catch {
+    // Ignore storage issues
+  }
+  return existing;
 }
